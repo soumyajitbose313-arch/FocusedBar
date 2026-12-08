@@ -1,0 +1,255 @@
+/* Shared surfaces and states used across the three palettes. */
+:root {
+  color-scheme: light;
+  --ui-surface: #fff;
+  --ui-muted-surface: #f1f5f9;
+  --ui-hover-surface: #f8fafc;
+  --ui-inset-surface: #e2e8f0;
+  --ui-decoration: #cbd5e1;
+  --ui-text: #334155;
+  --ui-heading: #0f172a;
+  --ui-muted: #475569;
+  --ui-subtle: #526276;
+  --ui-edge: #e2e8f0;
+  --ui-soft-edge: #f1f5f9;
+  --ui-control-edge: #cbd5e1;
+  --ui-glass-edge: #fff;
+  --ui-scrim: #0f172a;
+  --glass-tint: #fff;
+  --glass-highlight: #fff;
+  --glass-shadow: #0f172a;
+  --dot-tint: rgb(15 23 42 / .065);
+  --on-primary: #fff;
+  --on-accent: var(--custom-accent-ink, #fff);
+  --primary-button-gradient: var(--primary-gradient);
+  --brand-gradient: linear-gradient(135deg, var(--accent-primary), #10b981, #38bdf8);
+  --success-tint: #ecfdf5;
+  --success-badge: #d1fae5;
+  --success-hover: #a7f3d0;
+  --success-ink: #047857;
+  --info-tint: #f0f9ff;
+  --info-ink: #0369a1;
+  --warning-ink: #92400e;
+  --teal-ink: #0f766e;
+  --color-danger: #be123c;
+  --danger-tint: #fff1f2;
+  --danger-ink: #9f1239;
+  --chart-secondary: #0284c7;
+  --chart-tertiary: #f59e0b;
+}
+
+:root,
+[data-theme="matcha"],
+[data-theme="matcha-mist"] {
+  --bg-gradient-from: #FAF7FC;
+  --bg-gradient-via: #F2ECF7;
+  --bg-gradient-to: #E8DDF1;
+  --color-room-bg: #F2ECF7;
+  --color-panel-surface: #FFFFFF;
+  --color-primary: var(--accent-primary);
+  --accent-primary: var(--custom-accent, #8661C1);
+  --accent-hover: #6E47A9;
+  --color-strong-text: #2E294E;
+  --accent-deep: #2E294E;
+  --accent-glow: rgba(134, 97, 193, 0.28);
+  --accent-ambient-1: rgba(190, 151, 198, 0.16);
+  --accent-ambient-2: rgba(134, 97, 193, 0.12);
+  --accent-badge-bg: rgba(228, 243, 236, 0.88);
+  --accent-badge-text: #2E294E;
+  --border-subtle: rgba(134, 97, 193, 0.18);
+  --color-quiet-border: rgba(134, 97, 193, 0.18);
+  --color-quiet-surface: #E4F3EC;
+  --color-body-text: #1E293B;
+  --color-muted-text: #64748B;
+  --ring-track: rgba(134, 97, 193, 0.12);
+  --ring-stop-1: #BE97C6;
+  --ring-stop-2: #6E47A9;
+  --theme-name: 'Matcha Mist';
+  --theme-subtitle: 'Botanical Calm';
+  --primary-gradient: linear-gradient(135deg, #8661C1 0%, #6E47A9 100%);
+  --color-backdrop: rgba(15, 23, 42, 0.35);
+}
+
+[data-theme="sunrise"],
+[data-theme="sunrise-dew"] {
+  --bg-gradient-from: #FFF8F4;
+  --bg-gradient-via: #FFF0E6;
+  --bg-gradient-to: #FDE4D4;
+  --color-room-bg: #FFF2EA;
+  --color-panel-surface: #FFFAF6;
+  --accent-primary: var(--custom-accent, #FB923C);
+  --on-primary: #291607;
+  --on-accent: var(--custom-accent-ink, #291607);
+  --accent-hover: #EA580C;
+  --color-strong-text: #9A3412;
+  --accent-deep: #9A3412;
+  --accent-glow: rgba(251, 146, 60, 0.32);
+  --accent-ambient-1: rgba(251, 146, 60, 0.16);
+  --accent-ambient-2: rgba(249, 115, 22, 0.12);
+  --accent-badge-bg: rgba(254, 237, 222, 0.92);
+  --accent-badge-text: #9A3412;
+  --border-subtle: rgba(234, 88, 12, 0.2);
+  --color-quiet-border: rgba(234, 88, 12, 0.2);
+  --color-quiet-surface: #FEDCCE;
+  --color-body-text: #1E293B;
+  --color-muted-text: #64748B;
+  --ring-track: rgba(234, 88, 12, 0.12);
+  --ring-stop-1: #FDBA74;
+  --ring-stop-2: #EA580C;
+  --theme-name: 'Sunrise Dew';
+  --theme-subtitle: 'Warm Daylight';
+  --primary-gradient: linear-gradient(135deg, #FB923C 0%, #EA580C 100%);
+  --color-backdrop: rgba(15, 23, 42, 0.35);
+}
+
+[data-theme="nordic"],
+[data-theme="nordic-ice"] {
+  --bg-gradient-from: #F3F8FD;
+  --bg-gradient-via: #E8F2FC;
+  --bg-gradient-to: #D9EAF8;
+  --color-room-bg: #EAF3FB;
+  --color-panel-surface: #F5F9FF;
+  --accent-primary: var(--custom-accent, #0284C7);
+  --primary-button-gradient: linear-gradient(135deg, #0369A1, #075985);
+  --on-accent: var(--custom-accent-ink, #000);
+  --accent-hover: #0369A1;
+  --color-strong-text: #1E40AF;
+  --accent-deep: #1E40AF;
+  --accent-glow: rgba(56, 189, 248, 0.35);
+  --accent-ambient-1: rgba(56, 189, 248, 0.16);
+  --accent-ambient-2: rgba(2, 132, 199, 0.12);
+  --accent-badge-bg: rgba(224, 242, 254, 0.92);
+  --accent-badge-text: #0369A1;
+  --border-subtle: rgba(2, 132, 199, 0.2);
+  --color-quiet-border: rgba(2, 132, 199, 0.2);
+  --color-quiet-surface: #D8EEFC;
+  --color-body-text: #1E293B;
+  --color-muted-text: #64748B;
+  --ring-track: rgba(2, 132, 199, 0.12);
+  --ring-stop-1: #38BDF8;
+  --ring-stop-2: #2563EB;
+  --theme-name: 'Nordic Ice';
+  --theme-subtitle: 'Clean Tech Flow';
+  --primary-gradient: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
+  --color-backdrop: rgba(15, 23, 42, 0.35);
+}
+
+/* Matcha Mist at night. The other palettes supply their own surface colors below. */
+:root[data-color-mode='dark'] {
+  color-scheme: dark;
+  --bg-gradient-from: #130e1b;
+  --bg-gradient-via: #1a1324;
+  --bg-gradient-to: #0f0c19;
+  --color-room-bg: var(--bg-gradient-from);
+  --accent-shade-base: #1a1524;
+  --color-panel-surface: #292135;
+  --ui-surface: #2d253a;
+  --ui-muted-surface: #352b44;
+  --ui-hover-surface: #3b3050;
+  --ui-inset-surface: #403354;
+  --ui-decoration: #736185;
+  --ui-edge: #4e405e;
+  --ui-soft-edge: #473952;
+  --ui-control-edge: #87759d;
+  --ui-glass-edge: #604e73;
+  --dark-accent: #c5a6f4;
+  --accent-ambient-2: rgb(166 119 229 / .14);
+  --color-strong-text: #f7eefb;
+  --color-body-text: #e9dfef;
+  --color-muted-text: #bcaec9;
+  --color-quiet-surface: #392a4b;
+  --ring-track: #655275;
+
+  --ui-text: var(--color-body-text);
+  --ui-heading: var(--color-strong-text);
+  --ui-muted: var(--color-muted-text);
+  --ui-subtle: var(--color-muted-text);
+  --ui-scrim: #08060d;
+  --glass-tint: var(--ui-surface);
+  --glass-highlight: var(--ui-glass-edge);
+  --glass-shadow: #08060d;
+  --dot-tint: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  --dark-custom-accent: color-mix(in srgb, var(--custom-accent), white 66%);
+  --accent-primary: var(--dark-custom-accent, var(--dark-accent));
+  --accent-deep: var(--accent-primary);
+  /* Keep control and ring colors independent of the room backdrop. */
+  --accent-hover: color-mix(in srgb, var(--accent-primary), var(--accent-shade-base) 22%);
+  --accent-glow: color-mix(in srgb, var(--accent-primary) 26%, transparent);
+  --accent-ambient-1: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  --accent-badge-bg: var(--color-quiet-surface);
+  --accent-badge-text: var(--accent-primary);
+  --border-subtle: var(--ui-edge);
+  --color-quiet-border: var(--ui-edge);
+  --ring-stop-1: color-mix(in srgb, var(--accent-primary), white 20%);
+  --ring-stop-2: var(--accent-hover);
+  --primary-gradient: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+  --primary-button-gradient: var(--primary-gradient);
+  --brand-gradient: var(--primary-gradient);
+  --on-primary: var(--accent-shade-base);
+  --on-accent: var(--on-primary);
+  --color-backdrop: rgb(8 6 13 / .62);
+  --success-tint: #182e2b;
+  --success-badge: #233e37;
+  --success-hover: #31544a;
+  --success-ink: #a1dbc4;
+  --info-tint: #202f47;
+  --info-ink: #a4cdef;
+  --warning-ink: #f4cc96;
+  --teal-ink: #93d8cb;
+  --color-danger: #9f2851;
+  --danger-tint: #422437;
+  --danger-ink: #ffadc7;
+  --chart-secondary: #82bdeb;
+  --chart-tertiary: #ebbb7a;
+}
+
+/* Warm dusk and cool midnight use the same depth and contrast hierarchy. */
+:root[data-color-mode='dark']:is([data-theme='sunrise'], [data-theme='sunrise-dew']) {
+  --bg-gradient-from: #1c1211;
+  --bg-gradient-via: #261815;
+  --bg-gradient-to: #170f10;
+  --color-room-bg: var(--bg-gradient-from);
+  --accent-shade-base: #251917;
+  --color-panel-surface: #32241f;
+  --ui-surface: #392924;
+  --ui-muted-surface: #43302a;
+  --ui-hover-surface: #4b352f;
+  --ui-inset-surface: #543b32;
+  --ui-decoration: #826258;
+  --ui-edge: #65483d;
+  --ui-soft-edge: #563d35;
+  --ui-control-edge: #a1806f;
+  --ui-glass-edge: #765347;
+  --dark-accent: #ffc59e;
+  --accent-ambient-2: rgb(218 131 87 / .14);
+  --color-strong-text: #fff3e8;
+  --color-body-text: #f1e1d6;
+  --color-muted-text: #cbb2a5;
+  --color-quiet-surface: #4b3127;
+  --ring-track: #815d4e;
+}
+
+:root[data-color-mode='dark']:is([data-theme='nordic'], [data-theme='nordic-ice']) {
+  --bg-gradient-from: #0e1621;
+  --bg-gradient-via: #121e2e;
+  --bg-gradient-to: #0b121c;
+  --color-room-bg: var(--bg-gradient-from);
+  --accent-shade-base: #141e2b;
+  --color-panel-surface: #202e41;
+  --ui-surface: #243449;
+  --ui-muted-surface: #293c53;
+  --ui-hover-surface: #30465f;
+  --ui-inset-surface: #344a66;
+  --ui-decoration: #5f7c9e;
+  --ui-edge: #435b77;
+  --ui-soft-edge: #374c64;
+  --ui-control-edge: #7896b4;
+  --ui-glass-edge: #506a88;
+  --dark-accent: #9cd0fb;
+  --accent-ambient-2: rgb(80 152 222 / .14);
+  --color-strong-text: #edf7ff;
+  --color-body-text: #dcebf7;
+  --color-muted-text: #adc3da;
+  --color-quiet-surface: #293f58;
+  --ring-track: #526c89;
+}

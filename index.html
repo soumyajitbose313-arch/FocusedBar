@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-color-mode="light">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      try {
+        if (localStorage.getItem('focusedbar-color-mode') === 'dark') {
+          document.documentElement.dataset.colorMode = 'dark';
+        }
+      } catch {
+        // Storage may be unavailable in private or restricted browsing.
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/focusedbar-icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FocusedBar | Focus Timer</title>
+    <meta name="description" content="A calm workspace for timed focus, intentional tasks, and ambient sound." />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
