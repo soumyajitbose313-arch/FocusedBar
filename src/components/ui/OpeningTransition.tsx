@@ -3,68 +3,120 @@ import { usePreferences } from '../../app/appearanceContext';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { BrandMark } from './BrandLoader';
 
+type EntrancePhase = 'opening' | 'revealing' | 'complete';
+
 export const OpeningTransition: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { preferences } = usePreferences();
   const reducedMotion = useReducedMotion(preferences.reducedMotion);
-  const [phase, setPhase] = useState<'opening' | 'revealing' | 'complete'>('opening');
-  const completed = useRef(false);
+  const [phase, setPhase] = useState<EntrancePhase>('opening');
+  const content = useRef<HTMLDivElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
   const logo = useRef<HTMLDivElement>(null);
+  const isOpening = phase !== 'complete';
 
   useLayoutEffect(() => {
-    const anchor = document.querySelector<HTMLElement>('[data-brand-anchor]');
-    if (!anchor || !logo.current) return;
-    const rect = anchor.getBoundingClientRect();
-    const content = anchor.closest<HTMLElement>('.entrance-content');
-    const transform = content ? getComputedStyle(content).transform : 'none';
-    const offset = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
-    logo.current.style.setProperty('--travel-x', `${rect.left + rect.width / 2 - window.innerWidth / 2}px`);
-    logo.current.style.setProperty('--travel-y', `${rect.top + rect.height / 2 - offset - window.innerHeight / 2}px`);
-    logo.current.style.setProperty('--travel-scale', String(rect.width / 88));
-  });
+    const surface = overlay.current;
+    const mark = logo.current;
+    if (phase !== 'opening' || !surface || !mark) return;
+
+    const viewport = window.visualViewport;
+    let resizeFrame = 0;
+
+    const fitViewport = () => {
+      if (!viewport) return;
+      surface.style.left = `${viewport.offsetLeft}px`;
+      surface.style.top = `${viewport.offsetTop}px`;
+      surface.style.width = `${viewport.width}px`;
+      surface.style.height = `${viewport.height}px`;
+    };
+
+    const onViewportChange = () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(fitViewport);
+    };
+
+    fitViewport();
+    viewport?.addEventListener('resize', onViewportChange);
+    viewport?.addEventListener('scroll', onViewportChange);
+
+    const reveal = window.setTimeout(() => {
+      fitViewport();
+      const anchor = content.current?.querySelector<HTMLElement>('[data-brand-anchor]');
+      const from = mark.getBoundingClientRect();
+      const to = anchor?.getBoundingClientRect();
+      const visible = surface.getBoundingClientRect();
+
+      if (!reducedMotion && to && to.width && to.height
+        && to.left >= visible.left && to.right <= visible.right
+        && to.top >= visible.top && to.bottom <= visible.bottom) {
+        mark.style.setProperty('--travel-x', `${to.left + (to.width - from.width) / 2 - from.left}px`);
+        mark.style.setProperty('--travel-y', `${to.top + (to.height - from.height) / 2 - from.top}px`);
+        mark.style.setProperty('--travel-scale', String(to.width / from.width));
+        surface.dataset.logoFlight = 'true';
+      }
+
+      setPhase('revealing');
+    }, reducedMotion ? 90 : 360);
+
+    return () => {
+      window.clearTimeout(reveal);
+      cancelAnimationFrame(resizeFrame);
+      viewport?.removeEventListener('resize', onViewportChange);
+      viewport?.removeEventListener('scroll', onViewportChange);
+    };
+  }, [phase, reducedMotion]);
 
   useEffect(() => {
-    if (completed.current) return;
+    if (!isOpening) return;
     const blockKeyboard = (event: KeyboardEvent) => {
       event.preventDefault();
       event.stopImmediatePropagation();
     };
     document.addEventListener('keydown', blockKeyboard, true);
-    const unblock = () => document.removeEventListener('keydown', blockKeyboard, true);
-    document.addEventListener('focusedbar-opening-complete', unblock, { once: true });
-    const reveal = window.setTimeout(() => setPhase('revealing'), reducedMotion ? 0 : 500);
-    const finish = window.setTimeout(() => {
-      completed.current = true;
-      setPhase('complete');
-    }, reducedMotion ? 120 : 1450);
-    return () => {
-      document.removeEventListener('focusedbar-opening-complete', unblock);
-      unblock();
-      window.clearTimeout(reveal);
-      window.clearTimeout(finish);
-    };
-  }, [reducedMotion]);
+    return () => document.removeEventListener('keydown', blockKeyboard, true);
+  }, [isOpening]);
 
   useEffect(() => {
-    if (phase !== 'complete') return;
-    // The capture listener is removed by this signal as soon as the page is interactive.
-    document.dispatchEvent(new Event('focusedbar-opening-complete'));
-  }, [phase]);
+    if (phase !== 'revealing') return;
+    // Complete even when a browser skips the CSS transition.
+    const finish = window.setTimeout(() => setPhase('complete'), reducedMotion ? 150 : 660);
+    return () => window.clearTimeout(finish);
+  }, [phase, reducedMotion]);
 
-  return <>
-    <div inert={phase !== 'complete'} className={`entrance-content ${phase === 'revealing' ? 'entrance-content-revealing' : ''} ${phase === 'complete' ? 'entrance-content-complete' : ''} ${reducedMotion ? 'entrance-reduced' : ''}`}>{children}</div>
-    {phase !== 'complete' && <div className={`entrance-overlay ${phase === 'revealing' ? 'entrance-overlay-revealing' : ''} ${reducedMotion ? 'entrance-reduced' : ''}`} aria-hidden="true">
-      <div className="entrance-backdrop" />
-      <div className="entrance-atmosphere">
-        <div className="entrance-aurora entrance-aurora-left" />
-        <div className="entrance-aurora entrance-aurora-right" />
-        <div className="entrance-halo" />
-        <div className="entrance-ring entrance-ring-outer"><span /></div>
-        <div className="entrance-ring entrance-ring-inner"><span /></div>
-        <div className="entrance-spark entrance-spark-one" />
-        <div className="entrance-spark entrance-spark-two" />
-        <div className="entrance-spark entrance-spark-three" />
+  return (
+    <>
+      <div ref={content} inert={isOpening} className={`entrance-content entrance-content-${phase}`}>
+        {children}
       </div>
-      <div ref={logo} className="entrance-logo"><div className="entrance-logo-inner"><BrandMark className="entrance-logo-icon" /></div></div>
-    </div>}
-  </>;
+      {isOpening && (
+        <div
+          ref={overlay}
+          className={`entrance-overlay entrance-overlay-${phase}${reducedMotion ? ' entrance-reduced' : ''}`}
+          aria-hidden="true"
+        >
+          <div
+            className="entrance-backdrop"
+            onTransitionEnd={(event) => {
+              if (event.target === event.currentTarget && event.propertyName === 'opacity') {
+                setPhase('complete');
+              }
+            }}
+          />
+          <div className="entrance-atmosphere">
+            <div className="entrance-aurora entrance-aurora-left" />
+            <div className="entrance-aurora entrance-aurora-right" />
+            <div className="entrance-halo" />
+            <div className="entrance-ring entrance-ring-outer"><span /></div>
+            <div className="entrance-ring entrance-ring-inner"><span /></div>
+            <div className="entrance-spark entrance-spark-one" />
+            <div className="entrance-spark entrance-spark-two" />
+            <div className="entrance-spark entrance-spark-three" />
+          </div>
+          <div ref={logo} className="entrance-logo">
+            <div className="entrance-logo-inner"><BrandMark className="entrance-logo-icon" /></div>
+          </div>
+        </div>
+      )}
+    </>
+  );
 };

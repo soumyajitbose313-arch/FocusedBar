@@ -289,17 +289,59 @@ input[type='range'], input[type='checkbox'] {
 .auth-error { background: var(--danger-tint); color: var(--danger-ink); }
 
 
+/* Light and dark mode share one compositor crossfade. */
+:root[data-color-mode-capture],
+:root[data-color-mode-capture] *,
+:root[data-color-mode-capture] *::before,
+:root[data-color-mode-capture] *::after {
+  transition-duration: 0s !important;
+}
+
+::view-transition-group(root) { animation-duration: 230ms; }
+
+::view-transition-old(root),
+::view-transition-new(root) { mix-blend-mode: normal; }
+
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: color-mode-reveal 230ms ease-out both; }
+
+@keyframes color-mode-reveal { from { opacity: 0; } to { opacity: 1; } }
+
 /* Logo entrance */
-.entrance-content { opacity: 0; transform: translateY(12px); transition: opacity 800ms ease, transform 800ms cubic-bezier(.2,.7,.2,1); }
-.entrance-content-revealing, .entrance-content-complete { opacity: 1; transform: none; }
-.entrance-content-complete { transition: none; }
 .entrance-content:not(.entrance-content-complete) [data-brand-anchor] { visibility: hidden; }
-.entrance-overlay { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
-.entrance-backdrop { position: absolute; inset: 0; background: radial-gradient(circle at center, var(--accent-glow), transparent 48%), linear-gradient(145deg, var(--bg-gradient-from), var(--bg-gradient-via), var(--bg-gradient-to)); opacity: 1; transition: opacity 850ms ease; }
-.entrance-overlay-revealing .entrance-backdrop { opacity: 0; }
-.entrance-atmosphere { position: absolute; inset: 0; overflow: hidden; opacity: 1; transition: opacity 650ms ease, transform 900ms cubic-bezier(.2,.7,.2,1); }
-.entrance-overlay-revealing .entrance-atmosphere { opacity: 0; transform: scale(1.1); }
-.entrance-aurora { position: absolute; width: min(75vw, 720px); aspect-ratio: 1; border-radius: 50%; filter: blur(30px); opacity: .85; background: radial-gradient(circle, var(--accent-glow), var(--accent-ambient-1) 35%, transparent 70%); animation: entrance-drift 3s ease-in-out infinite alternate; }
+
+.entrance-overlay {
+  --entrance-reveal: 560ms;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 1000;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.entrance-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, var(--accent-glow), transparent 48%),
+    linear-gradient(145deg, var(--bg-gradient-from), var(--bg-gradient-via), var(--bg-gradient-to));
+  transition: opacity var(--entrance-reveal) ease-out;
+}
+
+.entrance-atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transition: opacity var(--entrance-reveal) ease-out;
+}
+
+.entrance-overlay-revealing .entrance-backdrop,
+.entrance-overlay-revealing .entrance-atmosphere { opacity: 0; }
+
+.entrance-aurora { position: absolute; width: min(75vw, 720px); aspect-ratio: 1; border-radius: 50%; opacity: .85; background: radial-gradient(circle, var(--accent-glow), var(--accent-ambient-1) 35%, transparent 70%); animation: entrance-drift 3s ease-in-out infinite alternate; }
 .entrance-aurora-left { left: -14%; top: -35%; }
 .entrance-aurora-right { right: -13%; bottom: -40%; animation-direction: alternate-reverse; }
 .entrance-halo { position: absolute; left: 50%; top: 50%; width: min(72vw, 440px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, var(--accent-glow), var(--accent-ambient-2) 36%, transparent 69%); animation: entrance-glow 2.5s ease-in-out infinite alternate; }
@@ -317,11 +359,32 @@ input[type='range'], input[type='checkbox'] {
 @keyframes entrance-orbit { to { transform: rotate(360deg); } }
 @keyframes entrance-twinkle { from { opacity: .15; transform: scale(.7); } to { opacity: .65; transform: scale(1.25); } }
 
-.entrance-logo { position: absolute; left: 50%; top: 50%; margin: -44px; width: 88px; height: 88px; border-radius: 26px; padding: 4px; background: var(--brand-gradient); box-shadow: 0 20px 50px -15px var(--accent-glow); transition: transform 900ms cubic-bezier(.65,0,.2,1); }
+.entrance-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 88px;
+  height: 88px;
+  border-radius: 26px;
+  padding: 4px;
+  background: var(--brand-gradient);
+  box-shadow: 0 20px 50px -15px var(--accent-glow);
+  translate: -50% -50%;
+  transition: transform var(--entrance-reveal) cubic-bezier(.3,.05,.18,1),
+    opacity var(--entrance-reveal) ease-out;
+}
 .entrance-logo-inner { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 22px; background: var(--ui-surface); color: var(--accent-deep); }
 .entrance-logo-icon { width: 50px; height: 50px; }
-.entrance-overlay-revealing .entrance-logo { transform: translate(var(--travel-x, 0px), var(--travel-y, 0px)) scale(var(--travel-scale, .45)); }
-.entrance-reduced, .entrance-reduced * { transition-duration: 0ms !important; animation: none !important; }
+.entrance-overlay-revealing[data-logo-flight] .entrance-logo {
+  transform: translate3d(var(--travel-x), var(--travel-y), 0) scale(var(--travel-scale));
+}
+
+.entrance-overlay-revealing:not([data-logo-flight]) .entrance-logo,
+.entrance-overlay-revealing.entrance-reduced .entrance-logo { opacity: 0; }
+
+.entrance-reduced { --entrance-reveal: 120ms; }
+.entrance-reduced[data-logo-flight] .entrance-logo { transform: none; }
+.entrance-reduced * { animation: none !important; }
 
 /* Operation loading */
 .brand-loader { display: inline-grid; place-items: center; position: relative; color: var(--accent-deep); flex: none; }
